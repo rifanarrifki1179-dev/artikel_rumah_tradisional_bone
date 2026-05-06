@@ -1,82 +1,652 @@
-<!DOCTYPE HTML>
+<!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Rumah Tradisional Bone – Tur Virtual</title>
-<link rel="stylesheet" href="css/index.css">
- <style>
-        p {
-    text-align: justify;
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Artikel Rumah Adat Bone – Virtual Tour, Model 3D, dan Video Drone</title>
+
+<script src="https://cdn.tailwindcss.com"></script>
+
+<style>
+@keyframes pageEnter {
+  from { opacity: 0; transform: translateY(35px) scale(0.98); filter: blur(3px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
 }
-    </style>
+
+@keyframes pageLeave {
+  from { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+  to { opacity: 0; transform: translateY(-35px) scale(0.98); filter: blur(3px); }
+}
+
+@keyframes fadeSlideUp {
+  from { opacity: 0; transform: translateY(25px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes softZoom {
+  from { opacity: 0; transform: scale(0.96); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.page-transition {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  animation: pageEnter 650ms ease both;
+}
+
+.page-transition.is-leaving {
+  animation: pageLeave 450ms ease both;
+}
+
+.page-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0);
+  pointer-events: none;
+  transition: background 450ms ease;
+  z-index: 9999;
+}
+
+.page-overlay.is-active {
+  background: rgba(24, 24, 27, 0.08);
+}
+
+header { animation: fadeSlideUp 650ms ease both; }
+main { animation: fadeSlideUp 850ms ease both; animation-delay: 120ms; }
+footer { animation: fadeSlideUp 900ms ease both; animation-delay: 180ms; }
+.article-card, .box, figure { animation: softZoom 800ms ease both; }
+
+.pressable { transition: transform 180ms ease, box-shadow 180ms ease; }
+.pressable:active { transform: scale(0.97); }
+body.menu-open { overflow: hidden; }
+
+.side-menu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 280px;
+  height: 100vh;
+  padding: 110px 24px 24px;
+  background: #f7f1e8;
+  border-right: 1px solid rgba(180, 83, 9, 0.25);
+  box-shadow: 20px 0 50px rgba(120, 53, 15, 0.15);
+  transform: translateX(-100%);
+  transition: transform 350ms ease;
+  z-index: 48;
+  overflow-y: auto;
+}
+.side-menu.open { transform: translateX(0); }
+.menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(24, 24, 27, 0);
+  pointer-events: none;
+  transition: background 350ms ease;
+  z-index: 40;
+}
+.menu-backdrop.open { background: rgba(24, 24, 27, 0.25); pointer-events: auto; }
+.menu-link {
+  display: block;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-weight: 600;
+  color: #3f3f46;
+  transition: 250ms ease;
+}
+.menu-link:hover { background: #fef3c7; color: #92400e; transform: translateX(4px); }
+
+.content h2 {
+  font-size: 2rem;
+  font-weight: 800;
+  color: #92400e;
+  border-bottom: 4px solid #b45309;
+  padding-bottom: 10px;
+  margin-top: 45px;
+  margin-bottom: 18px;
+  letter-spacing: 0.5px;
+}
+.content h3 {
+  font-size: 1.45rem;
+  font-weight: 700;
+  color: #b45309;
+  border-left: 6px solid #b45309;
+  padding-left: 14px;
+  margin-top: 30px;
+  margin-bottom: 12px;
+}
+.content h4 {
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: #78350f;
+  margin-top: 22px;
+  margin-bottom: 8px;
+}
+.content p {
+  font-size: 1.08rem;
+  line-height: 1.9;
+  margin-bottom: 16px;
+  color: #27272a;
+  text-align: justify;
+}
+.content ul, .content ol {
+  margin-left: 24px;
+  margin-bottom: 18px;
+}
+.content ul { list-style-type: disc; }
+.content ol { list-style-type: decimal; }
+.content li {
+  font-size: 1.05rem;
+  line-height: 1.8;
+  margin-bottom: 6px;
+}
+.box, .article-card {
+  background: #fef3c7;
+  border: 1px solid #f59e0b;
+  border-left: 6px solid #b45309;
+  padding: 18px;
+  border-radius: 14px;
+  margin: 18px 0;
+  color: #451a03;
+}
+.article-card p { color: #451a03; margin-bottom: 0; }
+.references li { word-break: break-word; }
+
+
+/* Card carousel pada bagian hero */
+.hero-carousel-wrap {
+  position: relative;
+  max-width: 760px;
+  margin: 34px auto 0;
+}
+
+.hero-carousel-container {
+  position: relative;
+  height: 310px;
+  overflow: hidden;
+}
+
+.hero-carousel-card {
+  position: absolute;
+  top: 18px;
+  left: 50%;
+  width: 300px;
+  min-height: 250px;
+  padding: 24px;
+  border-radius: 28px;
+  border: 1px solid rgba(245, 158, 11, 0.42);
+  background: rgba(255, 255, 255, 0.95);
+  color: #18181b;
+  text-decoration: none;
+  box-shadow: 0 18px 45px rgba(0, 0, 0, 0.22);
+  transition:
+    transform 550ms cubic-bezier(.22, 1, .36, 1),
+    opacity 550ms ease,
+    filter 550ms ease,
+    box-shadow 550ms ease,
+    border-color 550ms ease;
+}
+
+.hero-carousel-card .icon-box {
+  width: 58px;
+  height: 58px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 18px;
+  background: #fef3c7;
+  font-size: 30px;
+  transition: transform 300ms ease, background 300ms ease;
+}
+
+.hero-carousel-card h4 {
+  margin-top: 18px;
+  margin-bottom: 10px;
+  font-size: 21px;
+  font-weight: 800;
+  color: #18181b;
+}
+
+.hero-carousel-card p {
+  color: #52525b;
+  line-height: 1.7;
+  font-size: 14px;
+  margin: 0;
+  text-align: left;
+}
+
+.hero-carousel-card span {
+  display: inline-flex;
+  margin-top: 20px;
+  padding: 9px 15px;
+  border-radius: 12px;
+  background: #b45309;
+  color: white;
+  font-size: 13px;
+  font-weight: 700;
+  transition: transform 300ms ease, background 300ms ease;
+}
+
+.hero-carousel-card.is-active {
+  transform: translateX(-50%) scale(1);
+  opacity: 1;
+  z-index: 5;
+  filter: blur(0);
+  border-color: #f59e0b;
+  box-shadow: 0 25px 65px rgba(0, 0, 0, 0.35);
+}
+
+.hero-carousel-card.is-left {
+  transform: translateX(-138%) scale(0.82) rotateY(10deg);
+  opacity: 0.72;
+  z-index: 3;
+  filter: blur(0.4px);
+}
+
+.hero-carousel-card.is-right {
+  transform: translateX(38%) scale(0.82) rotateY(-10deg);
+  opacity: 0.72;
+  z-index: 3;
+  filter: blur(0.4px);
+}
+
+.hero-carousel-card.is-hidden {
+  transform: translateX(-50%) scale(0.65);
+  opacity: 0;
+  z-index: 1;
+  pointer-events: none;
+  filter: blur(3px);
+}
+
+.hero-carousel-card:hover .icon-box {
+  transform: scale(1.12) rotate(4deg);
+  background: #fde68a;
+}
+
+.hero-carousel-card:hover span {
+  background: #92400e;
+  transform: translateY(-3px);
+}
+
+.hero-carousel-card.is-active:hover {
+  transform: translateX(-50%) scale(1.04);
+}
+
+.hero-carousel-card.is-left:hover {
+  transform: translateX(-138%) scale(0.86) rotateY(10deg);
+  opacity: 0.86;
+}
+
+.hero-carousel-card.is-right:hover {
+  transform: translateX(38%) scale(0.86) rotateY(-10deg);
+  opacity: 0.86;
+}
+
+.hero-card-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 12;
+  height: 52px;
+  width: 52px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(245, 158, 11, 0.55);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22);
+  color: #92400e;
+  font-size: 26px;
+  font-weight: 800;
+  transition: transform 250ms ease, background 250ms ease, color 250ms ease;
+}
+
+.hero-card-arrow:hover {
+  background: #fef3c7;
+  color: #78350f;
+}
+
+.hero-card-arrow:active {
+  transform: translateY(-50%) scale(0.94);
+}
+
+#prevHeroCard { left: 0; }
+#nextHeroCard { right: 0; }
+
+@media (max-width: 768px) {
+  .hero-carousel-wrap { max-width: 100%; }
+  .hero-carousel-container { height: 300px; }
+  .hero-carousel-card {
+    width: 260px;
+    min-height: 245px;
+    padding: 20px;
+  }
+  .hero-carousel-card.is-left { transform: translateX(-122%) scale(0.76); }
+  .hero-carousel-card.is-right { transform: translateX(22%) scale(0.76); }
+  .hero-carousel-card.is-left:hover { transform: translateX(-122%) scale(0.8) rotateY(8deg); }
+  .hero-carousel-card.is-right:hover { transform: translateX(22%) scale(0.8) rotateY(-8deg); }
+  .hero-card-arrow { height: 44px; width: 44px; font-size: 20px; }
+  #prevHeroCard { left: 4px; }
+  #nextHeroCard { right: 4px; }
+}
+
+@media (max-width: 480px) {
+  .hero-carousel-container { height: 285px; }
+  .hero-carousel-card {
+    width: 235px;
+    min-height: 235px;
+    padding: 18px;
+  }
+  .hero-carousel-card h4 { font-size: 17px; }
+  .hero-carousel-card p { font-size: 12px; line-height: 1.55; }
+  .hero-carousel-card span { font-size: 11px; padding: 7px 10px; }
+  .hero-carousel-card .icon-box { width: 46px; height: 46px; font-size: 22px; }
+}
+
+.hero-image {
+  border-radius: 26px;
+  border: 1px solid #f3d19c;
+  box-shadow: 0 18px 45px rgba(120, 53, 15, 0.15);
+}
+@media (max-width: 640px) {
+  .content h2 { font-size: 1.55rem; }
+  .content h3 { font-size: 1.25rem; }
+  .content p { font-size: 1rem; }
+}
+</style>
 </head>
-<body>
-    <header>
-<img src="assetes/images/main_img.jpg" alt="Rumah Adat Bone – tampak atas beranotasi">
-        <div class="hero">
-        <h1 class="title">Rumah Adat Bone</h1>
-        <p class="paragraf-artikel">Melangkahlah secara virtual ke dalam kemegahan Bola Soba, sebuah mahakarya arsitektur Bugis.
-Bangunan ini lebih dari sekadar rumah adat; inilah Saoraja, istana agung yang pernah menjadi
-kediaman Raja Bone sekaligus pusat kendali pemerintahan kerajaan pada masanya.
-Struktur panggungnya yang megah, ditopang oleh puluhan tiang kokoh, memancarkan wibawa.
-Setiap detail ukiran kayu yang menghiasinya bukanlah sekadar ornamen, melainkan narasi
-tentang filosofi dan kearifan lokal masyarakat Bone. Sebagai warisan tak ternilai,
-kami mengundang Anda untuk menjelajahi setiap sudutnya dan merasakan denyut sejarahnya.</p>
-     
-        </div>
-    </header>
-    <section class="cta-section">
-        <div class="cta-container">
-            <article class="cta-card">
-                <span class="cta-icon" aria-hidden="true">🧭</span>
-                <h3>Tur Virtual</h3>
-                <p>Masuki panorama 360° Bone dan jelajahi seluruh titik orientasi.</p>
-                <a class="cta-button" href="vtour.html">Masuk Tur</a>
-            </article>
-            <article class="cta-card">
-                <span class="cta-icon" aria-hidden="true">📘</span>
-                <h3>Konsep Matematika Pada Bola Soba</h3>
-                <p>Pahami konsep geometri, proporsi, dan struktur numerik pada Bone.</p>
-                <a class="cta-button" href="article.html">Baca Artikel</a>
-            </article>
-            <article class="cta-card">
-                <span class="cta-icon" aria-hidden="true">📐</span>
-                <h3>Projective Geometry</h3>
-                <p>Eksplorasi analisis matematis dan proyeksi geometris Rumah Adat Bone.</p>
-                <a class="cta-button" href="geometri.html">Pelajari</a>
-            </article>
-            <article class="cta-card">
-                 <span class="cta-icon" aria-hidden="true">🏗️</span>
-                <h3>3D Desain</h3>
-                <p>Lihat model 3D Rumah Traditional Bone untuk detail konstruksi autentik.</p>
-                <a class="cta-button" href="3Dmodel.html">Lihat Model</a>
-            </article>
-                        </article>
-            <article class="cta-card">
-                <span class="cta-icon" aria-hidden="true">📹</span>
-                <h3>Galeri Dokumentasi</h3>
-                <p>Dari Rumah Adat Bone, jelajahi detail arsitektur, dan pahami konteks budaya melalui rekaman video mendalam</p>
-                <a class="cta-button" href="vidio.html">Nonton Vidio</a>
-            </article>
+
+<body class="bg-[#f7f1e8] text-zinc-800 antialiased page-transition">
+
+<header class="sticky top-0 z-50 bg-[#f7f1e8]/95 backdrop-blur-md border-b border-amber-200">
+  <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-4 flex justify-between items-center">
+    <div class="flex items-center gap-4">
+      <button id="menuBtn" type="button" class="pressable inline-flex h-12 w-12 items-center justify-center rounded-xl border border-amber-200 bg-white/80 text-zinc-800 shadow-sm hover:bg-amber-100 transition relative z-50" aria-label="Buka menu">
+        <span id="menuIcon" class="text-3xl leading-none">☰</span>
+      </button>
+      <div>
+        <h1 class="text-lg sm:text-xl font-bold text-zinc-900">Rumah Adat Bone</h1>
+        <p class="text-xs tracking-[0.25em] text-amber-700">UPT Taman Budaya Benteng Somba Opu</p>
+      </div>
+    </div>
+    <img src="assetes/images/logo.png" alt="Logo" class="h-12 w-12 object-contain">
+  </div>
+</header>
+
+<div id="menuBackdrop" class="menu-backdrop"></div>
+
+<aside id="mobileMenu" class="side-menu">
+  <nav class="flex flex-col gap-3 text-sm">
+    <a href="index.html" class="menu-link">Artikel Rumah Adat</a>
+    <a href="vtour.html" class="menu-link">Tur Virtual</a>
+    <a href="3Dmodel.html" class="menu-link">3D Desain</a>
+    <a href="vidio.html" class="menu-link">Video Drone</a>
+  </nav>
+</aside>
+
+  <section class="relative min-h-[88vh] flex items-center overflow-hidden">
+    <img
+      src="assetes/images/main_img.jpg"
+      alt="Rumah Adat Bone – tampak utama"
+      class="absolute inset-0 h-full w-full object-cover scale-105"
+    />
+
+    <div class="absolute inset-0 bg-gradient-to-b from-black/65 via-black/55 to-black/75"></div>
+
+    <div class="relative max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 w-full">
+      <div class="max-w-4xl mx-auto text-center text-white py-20">
+        <span class="inline-flex items-center rounded-full border border-amber-300/70 bg-black/10 px-5 py-2 text-xs sm:text-sm uppercase tracking-[0.2em] text-amber-200 shadow-lg mb-6">
+          Kawasan Rumah Adat Benteng Somba Opu
+        </span>
+
+        <h2 class="text-4xl sm:text-5xl lg:text-6xl font-bold leading-tight tracking-tight mb-6">
+          Menjelajahi Rumah Adat Bone melalui Tur Virtual 360°
+        </h2>
+
+        <p class="max-w-3xl mx-auto text-sm sm:text-base lg:text-lg text-stone-200 leading-7 sm:leading-8 mb-8 text-justify">
+          Jelajahi Rumah Adat Bone dalam tur virtual 360°. Rumah adat Bone yang berada di kawasan Benteng Somba Opu merupakan salah satu representasi kekayaan budaya dan arsitektur tradisional Sulawesi Selatan. Bangunan ini dikenal melalui karakter rumah panggung Bugis, terutama Saoraja Lapinceng yang mencerminkan nilai sosial, filosofi ruang, dan identitas budaya masyarakat Bone. Selain memiliki nilai historis dan budaya, rumah adat ini juga dapat menjadi sarana edukasi untuk mengenal arsitektur tradisional, fungsi sosial, serta makna simbolik yang terkandung di dalamnya.
+        </p>
+
+        <div class="hero-carousel-wrap" aria-label="Fitur eksplorasi Rumah Adat Bone">
+          <button id="prevHeroCard" class="hero-card-arrow" type="button" aria-label="Card sebelumnya">‹</button>
+          <button id="nextHeroCard" class="hero-card-arrow" type="button" aria-label="Card berikutnya">›</button>
+
+          <div class="hero-carousel-container">
+            <div id="heroCardCarousel" class="relative h-full">
+
+              <a href="vtour.html" class="hero-carousel-card" data-index="0">
+                <div class="icon-box">🧭</div>
+                <h4>Jelajah Virtual Tour</h4>
+                <p>Masuki tur virtual 360° untuk melihat suasana dan bagian-bagian Rumah Adat Bone secara interaktif.</p>
+                <span>Masuk Tur</span>
+              </a>
+
+              <a href="3Dmodel.html" class="hero-carousel-card" data-index="1">
+                <div class="icon-box">🏗️</div>
+                <h4>Model 3D</h4>
+                <p>Lihat bentuk Rumah Adat Bone melalui model 3D agar detail struktur bangunan lebih mudah diamati.</p>
+                <span>Lihat Model</span>
+              </a>
+
+              <a href="vidio.html" class="hero-carousel-card" data-index="2">
+                <div class="icon-box">🎥</div>
+                <h4>Video Drone</h4>
+                <p>Tonton tampilan Rumah Adat Bone dari sudut pandang udara untuk memahami bentuk kawasan secara menyeluruh.</p>
+                <span>Lihat Video</span>
+              </a>
+
+            </div>
+          </div>
         </div>
-    </section>
+      </div>
+    </div>
+  </section>
 
 
-    <main>
-        <section class="card">
-        <h2>Tentang Bone</h2>
-        <p class="paragraf-artikel"><strong>Bola Soba</strong> bukanlah sebutan untuk rumah adat biasa, melainkan sebuah mahakarya arsitektur berupa Saoraja — Istana Raja yang menjadi episentrum peradaban dan pemerintahan Kerajaan Bone. Kemegahannya terlihat dari struktur panggung yang monumental dan atap pelana bersusun (Timpak Laja) sebagai penanda status kebangsawanan. Bangunan ini ditopang oleh deretan tiang kayu pilihan dengan tata ruang yang terbagi secara hierarkis antara area publik untuk upacara, ruang semi-privat untuk tamu terhormat, dan bilik-bilik pribadi keluarga kerajaan. Setiap sudutnya dihiasi ukiran khas Bugis yang sarat makna filosofis tentang kehidupan dan kosmos.</p>
 
-        <p class="paragraf-artikel">Sebagai jantung diplomasi dan adat, Bola Soba menjadi saksi berbagai peristiwa penting dalam sejarah Kerajaan Bone. Kini bangunan ini berdiri sebagai monumen hidup dan sumber kearifan lokal yang terus menginspirasi generasi penerus Bugis Bone.</p>
+<main class="max-w-5xl mx-auto px-6 py-12 content">
 
-        <p class="paragraf-artikel">Tur virtual ini menampilkan titik-titik orientasi bernomor (0–6) agar pengunjung dapat memahami susunan massa, sirkulasi, dan hubungan antar-ruang: dari akses utama, serambi, koridor penghubung, hingga halaman tengah yang menjadi fokus visual.</p>
+  <section class="text-center mb-14">
+    <p class="inline-flex items-center justify-center rounded-full border border-amber-500 px-5 py-2 text-sm md:text-base font-semibold tracking-[0.25em] text-amber-800 mb-6 text-center">
+      ARTIKEL BUDAYA RUMAH ADAT BONE
+    </p>
 
-        </section>
-    </main>
+    <h1 class="text-4xl md:text-6xl font-extrabold text-amber-900 leading-tight mb-6">
+      Rumah Adat Bone
+    </h1>
 
-    <footer>
-        © 2025 · Tur Virtual Rumah Adat Bone · Dibangun dengan Pannellum 360°
-    </footer>
+    <p class="text-lg md:text-xl text-amber-800 max-w-4xl mx-auto leading-relaxed text-center">
+      Mengenal sejarah, asal-usul, makna budaya, ciri arsitektur, dan fungsi Rumah Adat Bone sebagai representasi budaya Bugis di kawasan Benteng Somba Opu.
+    </p>
+
+    <div class="mt-8">
+      <img src="assetes/images/main_img.jpg" alt="Rumah Adat Bone" class="hero-image w-full max-h-[460px] object-cover">
+    </div>
+  </section>
+
+  <h2>1. Pendahuluan</h2>
+  <p>Kawasan Benteng Somba Opu merupakan salah satu situs sejarah penting peninggalan Kerajaan Gowa yang kini difungsikan sebagai kawasan wisata budaya dan edukasi sejarah (Sudarwani &amp; Eni, 2020). Pada masa kejayaannya, kawasan ini memiliki peran strategis sebagai pusat pemerintahan, pertahanan, serta aktivitas ekonomi yang menghubungkan wilayah-wilayah penting di Sulawesi Selatan. Seiring berjalannya waktu, fungsi tersebut mengalami transformasi sehingga kini lebih diarahkan sebagai ruang pelestarian sejarah dan kebudayaan yang terbuka untuk masyarakat luas.</p>
+  <p>Dalam perkembangan tersebut, Benteng Somba Opu tidak hanya diposisikan sebagai situs sejarah yang pasif, tetapi juga sebagai ruang aktif yang menghadirkan pengalaman edukatif mengenai keberagaman budaya Sulawesi Selatan. Kawasan ini dikembangkan menjadi ruang representasi budaya melalui pembangunan berbagai rumah adat dari berbagai daerah sebagai bentuk pelestarian warisan budaya sekaligus penguatan identitas kultural masyarakat (Raditya dkk., 2022). Kehadiran miniatur rumah adat ini memungkinkan pengunjung untuk mengenal secara langsung ragam arsitektur tradisional, sistem sosial, serta nilai-nilai budaya yang hidup dalam masyarakat Sulawesi Selatan.</p>
+  <p>Salah satu rumah adat yang direpresentasikan di kawasan ini adalah Rumah Adat Bone, yang mencerminkan kebudayaan masyarakat Bugis dari Kabupaten Bone. Rumah adat ini menjadi simbol identitas budaya masyarakat Bone yang memiliki sejarah panjang sebagai salah satu kerajaan besar di Sulawesi Selatan. Keberadaan rumah adat tersebut tidak hanya berfungsi sebagai objek visual budaya yang memperkaya kawasan wisata, tetapi juga sebagai media edukasi yang memberikan pemahaman kepada pengunjung mengenai kehidupan sosial dan budaya masyarakat Bugis (Ruwaidah dkk., 2023).</p>
+  <p>Rumah Adat Bone juga berperan sebagai sarana pelestarian nilai-nilai tradisional yang diwariskan secara turun-temurun, seperti nilai kebersamaan, penghormatan terhadap adat, serta keterikatan kuat antara manusia dengan lingkungan dan spiritualitas. Dengan demikian, keberadaan rumah adat ini di Benteng Somba Opu tidak hanya memperkuat fungsi kawasan sebagai destinasi wisata budaya, tetapi juga sebagai ruang pembelajaran yang hidup bagi generasi masa kini dalam memahami dan menjaga warisan budaya daerah (Naing, 2019).</p>
+
+  <h2>2. Latar Belakang Sejarah Rumah Adat Bone</h2>
+  <p>Rumah adat Bone berasal dari kebudayaan masyarakat Bugis yang berkembang di wilayah Kerajaan Bone, salah satu kerajaan besar di Sulawesi Selatan (Abidin, 1983; Mattulada, 1995). Kerajaan Bone memiliki sistem pemerintahan tradisional yang tersusun secara hierarkis dengan aturan adat yang kuat serta kepemimpinan berbasis nilai budaya lokal (Mattulada, 1995). Kehidupan masyarakat tidak hanya diatur oleh hukum formal kerajaan, tetapi juga oleh norma adat yang diwariskan secara turun-temurun (Abidin, 1983).</p>
+  <p>Dalam sejarahnya, Bone dikenal sebagai wilayah yang memiliki tatanan sosial yang stabil dan terorganisasi dengan baik. Struktur sosial masyarakatnya mencerminkan pembagian peran yang jelas antara lapisan bangsawan, tokoh adat, dan masyarakat umum. Setiap kelompok memiliki tanggung jawab masing-masing dalam menjaga keseimbangan kehidupan sosial dan keberlangsungan adat istiadat. Kondisi ini menunjukkan bahwa masyarakat Bone sangat menjunjung tinggi keteraturan sosial serta kepatuhan terhadap nilai-nilai tradisional yang telah lama mengakar dalam kehidupan mereka.</p>
+  <p>Sistem sosial masyarakat Bone sangat dipengaruhi oleh nilai budaya seperti <em>siri’ na pacce</em>, yaitu konsep harga diri, solidaritas, empati, serta tanggung jawab sosial yang menjadi dasar dalam kehidupan bermasyarakat (Rahman, 2017). Konsep <em>siri’</em> menekankan pentingnya menjaga kehormatan diri dan keluarga, sedangkan <em>pacce</em> menggambarkan rasa kepedulian dan solidaritas terhadap sesama anggota masyarakat. Kedua nilai ini saling melengkapi dan menjadi fondasi utama dalam membentuk karakter masyarakat Bone yang kuat secara moral dan sosial.</p>
+  <p>Nilai <em>siri’ na pacce</em> tidak hanya berperan dalam kehidupan sosial, tetapi juga memengaruhi cara masyarakat membangun ruang hidup mereka, termasuk dalam bentuk rumah adat. Rumah adat Bone menjadi representasi dari nilai-nilai tersebut, di mana setiap aspek bangunan mencerminkan keteraturan, keharmonisan, serta penghormatan terhadap tradisi. Dengan demikian, rumah adat tidak hanya berfungsi sebagai tempat tinggal, tetapi juga sebagai simbol identitas budaya yang mencerminkan jati diri masyarakat Bone yang disiplin, menjunjung tinggi adat, serta menjaga solidaritas sosial dalam kehidupan bermasyarakat.</p>
+
+  <h2>3. Asal-Usul Rumah Adat Bone</h2>
+  <p>Rumah adat Bone merupakan bagian dari tradisi arsitektur rumah panggung Bugis yang telah berkembang sejak masa kerajaan-kerajaan tradisional di Sulawesi Selatan. Dalam konteks sejarahnya, masyarakat Bugis termasuk yang berada di wilayah Kerajaan Bone telah lama membangun sistem permukiman yang selaras dengan kondisi alam sekitarnya. Rumah panggung ini lahir sebagai hasil adaptasi terhadap lingkungan tropis yang memiliki curah hujan tinggi, kelembapan udara yang besar, serta potensi genangan air di beberapa wilayah, baik pesisir maupun pedalaman.</p>
+  <p>Menurut kajian arsitektur tradisional, rumah Bugis berkembang sebagai bentuk respons cerdas terhadap kondisi geografis tersebut, sehingga konstruksi rumah dibuat meninggi dari permukaan tanah untuk menghindari banjir, menjaga kebersihan, serta meningkatkan sirkulasi udara di dalam rumah (Hamid &amp; Syam, 2018). Selain itu, penggunaan material alami seperti kayu juga menunjukkan kedekatan masyarakat dengan alam serta kemampuan mereka dalam memanfaatkan sumber daya lokal secara berkelanjutan. Hal ini menegaskan bahwa rumah adat Bone bukan sekadar bangunan fisik, tetapi juga hasil pengetahuan lokal yang terbentuk melalui pengalaman panjang dalam berinteraksi dengan lingkungan.</p>
+  <p>Lebih jauh, rumah panggung dalam budaya Bugis juga memiliki makna sosial yang sangat penting. Rumah tidak hanya dipandang sebagai tempat tinggal, tetapi juga sebagai representasi identitas keluarga dan status sosial dalam masyarakat. Perbedaan ukuran bangunan, ketinggian rumah, jumlah tangga, serta kelengkapan ornamen menunjukkan tingkat kedudukan sosial pemilik rumah dalam struktur masyarakat Bugis. Semakin besar dan kompleks sebuah rumah, semakin tinggi pula status sosial keluarga yang menempatinya.</p>
+  <p>Selain itu, pembagian ruang dalam rumah adat juga mencerminkan tatanan nilai dan fungsi kehidupan masyarakat. Setiap bagian rumah memiliki peran tertentu yang berkaitan dengan aktivitas domestik, sosial, maupun simbolik. Dengan demikian, rumah adat Bone tidak hanya berfungsi sebagai tempat tinggal, tetapi juga sebagai sistem simbolik yang merepresentasikan keteraturan sosial, nilai budaya, serta pandangan hidup masyarakat Bugis yang menjunjung tinggi keseimbangan antara manusia, lingkungan, dan struktur sosial yang ada di dalamnya.</p>
+
+  <h2>4. Makna Budaya Rumah Adat Bone</h2>
+  <p>Rumah adat Bone memiliki makna filosofis yang sangat mendalam dan tidak dapat dipisahkan dari pandangan hidup masyarakat Bugis yang menjunjung tinggi keseimbangan antara aspek spiritual, sosial, dan ekologis. Dalam kebudayaan Bugis, rumah adat tidak hanya dipahami sebagai tempat tinggal, tetapi juga sebagai representasi kosmologi kehidupan yang mengatur hubungan manusia dengan alam semesta, sesama manusia, dan Tuhan Yang Maha Esa. Struktur rumah yang terbagi menjadi beberapa bagian utama mencerminkan pembagian dunia dalam pandangan tradisional masyarakat Bugis, sehingga setiap ruang memiliki nilai simbolik dan fungsi yang saling berkaitan.</p>
+  <p>Pembagian ruang dalam rumah adat Bone umumnya mencerminkan tiga dimensi kehidupan. Bagian atas melambangkan dunia spiritual yang berhubungan dengan Tuhan, bagian tengah merepresentasikan kehidupan manusia dalam interaksi sosial sehari-hari, sedangkan bagian bawah mencerminkan hubungan manusia dengan alam dan makhluk hidup lainnya. Pembagian ini menunjukkan bahwa masyarakat Bugis memandang kehidupan sebagai satu kesatuan yang harmonis dan tidak terpisahkan antara aspek material dan spiritual. Dengan demikian, rumah adat tidak hanya berfungsi secara praktis, tetapi juga menjadi media untuk memahami filosofi kehidupan masyarakatnya.</p>
+  <p>Selain makna kosmologis, rumah adat juga berfungsi sebagai media pewarisan nilai-nilai budaya yang sangat penting dalam kehidupan masyarakat Bugis. Nilai-nilai seperti kebersamaan, gotong royong, solidaritas sosial, serta penghormatan terhadap adat istiadat menjadi bagian yang tidak terpisahkan dari kehidupan di dalam rumah adat. Proses pewarisan nilai ini terjadi secara alami melalui interaksi antaranggota keluarga dan masyarakat yang tinggal dalam satu lingkungan rumah tradisional, sehingga nilai budaya tidak hanya diajarkan secara teoritis, tetapi juga dipraktikkan dalam kehidupan sehari-hari (Nurdin, 2019).</p>
+  <p>Lebih jauh lagi, rumah adat Bone juga menjadi simbol identitas budaya yang mencerminkan jati diri masyarakat Bugis. Keberadaannya menunjukkan bahwa masyarakat Bugis memiliki sistem nilai yang kuat dan mampu menjaga kesinambungan tradisi di tengah perkembangan zaman. Rumah adat tidak hanya menjadi peninggalan sejarah, tetapi juga menjadi media yang menghubungkan masa lalu, masa kini, dan masa depan dalam satu kesatuan nilai budaya yang hidup dan terus diwariskan. Dengan demikian, rumah adat Bone memiliki peran penting dalam menjaga eksistensi budaya lokal sekaligus memperkuat identitas masyarakat sebagai bagian dari kekayaan budaya Nusantara.</p>
+
+  <h2>5. Ciri Khas Arsitektur Rumah Adat Bone</h2>
+  <p>Rumah adat Bone memiliki ciri khas arsitektur rumah panggung Bugis. Arsitektur ini menunjukkan kearifan lokal masyarakat Bugis dalam menyesuaikan diri dengan lingkungan sekaligus mempertahankan nilai budaya (Hamid &amp; Syam, 2018).</p>
+  <div class="box">
+    <ul>
+      <li>Dibangun di atas tiang kayu sebagai adaptasi terhadap lingkungan.</li>
+      <li>Menggunakan material alami seperti kayu lokal.</li>
+      <li>Memiliki atap berbentuk pelana.</li>
+      <li>Pembagian ruang yang bersifat hierarkis.</li>
+      <li>Ornamen sederhana namun bermakna simbolik.</li>
+    </ul>
+  </div>
+
+  <h2>6. Fungsi Rumah Adat Bone di Benteng Somba Opu</h2>
+  <p>Di kawasan Benteng Somba Opu, Rumah Adat Bone memiliki beberapa fungsi penting sebagai bagian dari upaya pelestarian budaya dan penguatan identitas lokal.</p>
+  <div class="box">
+    <ul>
+      <li>Sebagai media edukasi budaya untuk mengenalkan sejarah dan arsitektur Bugis.</li>
+      <li>Sebagai sarana pelestarian budaya agar tidak hilang oleh modernisasi.</li>
+      <li>Sebagai objek wisata budaya yang menarik pengunjung.</li>
+      <li>Sebagai representasi identitas daerah dalam miniatur budaya Sulawesi Selatan (Raditya dkk., 2022).</li>
+    </ul>
+  </div>
+
+  <h2>7. Kesimpulan</h2>
+  <p>Rumah Adat Bone di kawasan Benteng Somba Opu merupakan salah satu representasi penting dari kekayaan budaya masyarakat Bugis yang memiliki nilai sejarah, sosial, dan filosofis yang sangat kuat. Keberadaannya tidak hanya menampilkan bentuk arsitektur tradisional yang khas, tetapi juga merefleksikan identitas budaya masyarakat Bone yang telah berkembang sejak masa kerajaan tradisional di Sulawesi Selatan. Rumah adat ini menjadi bukti nyata bagaimana nilai-nilai lokal tetap dipertahankan dan diperkenalkan kepada masyarakat luas melalui ruang publik berbasis budaya.</p>
+  <p>Secara historis, Rumah Adat Bone menggambarkan perjalanan panjang masyarakat Bugis dalam membangun sistem kehidupan yang teratur, berlandaskan adat istiadat, serta selaras dengan kondisi lingkungan. Dari segi sosial, rumah adat ini mencerminkan struktur masyarakat yang menjunjung tinggi nilai kebersamaan, solidaritas, dan penghormatan terhadap tradisi. Sementara itu, dari aspek filosofis, rumah adat ini menunjukkan pandangan hidup masyarakat Bugis yang menempatkan keseimbangan antara hubungan manusia dengan alam, sesama, dan Tuhan sebagai prinsip utama dalam kehidupan.</p>
+  <p>Selain memiliki nilai-nilai tersebut, keberadaan Rumah Adat Bone di kawasan Benteng Somba Opu juga memberikan kontribusi penting dalam bidang pendidikan dan pelestarian budaya. Rumah adat ini berfungsi sebagai media pembelajaran bagi generasi muda untuk mengenal, memahami, dan menghargai warisan budaya daerahnya. Di sisi lain, keberadaannya juga memperkuat fungsi kawasan Benteng Somba Opu sebagai pusat wisata budaya yang menampilkan keberagaman etnis dan arsitektur tradisional Sulawesi Selatan (Sudarwani &amp; Eni, 2020; Raditya dkk., 2022).</p>
+  <p>Dengan demikian, Rumah Adat Bone tidak hanya menjadi objek wisata budaya semata, tetapi juga merupakan sarana strategis dalam menjaga keberlanjutan nilai-nilai budaya lokal. Melalui pelestarian dan pengenalan yang berkelanjutan, rumah adat ini diharapkan dapat terus menjadi simbol identitas budaya Bugis serta memperkuat kesadaran masyarakat akan pentingnya menjaga warisan budaya Nusantara.</p>
+
+  <h2>8. Daftar Pustaka</h2>
+  <ul class="references">
+    <li>Hamid, A., &amp; Syam, R. (2018). <em>Rumah tradisional Bugis di Sulawesi Selatan: Struktur dan makna ruang</em>.</li>
+    <li>Naing, N. (2019). Makna Ruang Sakral pada Tata Ruang Dalam Rumah Panggung Tradisional Bugis. <em>Jurnal Permukiman</em>, 14(2), 137-150.</li>
+    <li>Nurdin, M. (2019). <em>Arsitektur tradisional Sulawesi Selatan dan kearifan lokal</em>.</li>
+    <li>Rahman, A. (2017). <em>Sistem sosial dan nilai budaya masyarakat Bone</em>.</li>
+    <li>Raditya, M. Y., Sir, M. M., Syarif, E., &amp; Takwim, S. (2022). Peninjauan kembali peta zonasi Benteng Somba Opu dalam upaya perlindungan dan rencana revitalisasi kawasan cagar budaya. <em>COMPACT: Spatial Development Journal</em>, 1(2). https://doi.org/10.35718/compact.v1i2.806</li>
+    <li>Ruwaidah, H., Hasniah, H., Kynanti, N. M., &amp; Cardiah, T. (2023). Kearifan Lokal Arsitektur Nusantara Sulawesi Selatan: Balla Lompoa. <em>JIIP-Jurnal Ilmiah Ilmu Pendidikan</em>, 6(11), 9173-9178.</li>
+    <li>Sudarwani, M. M., &amp; Eni, S. P. (2020). Kajian revitalisasi kawasan Benteng Somba Opu sebagai kawasan bersejarah. <em>Arsitektura: Jurnal Ilmu Arsitektur dan Lingkungan Binaan</em>, 18(2), 185–198.</li>
+  </ul>
+
+</main>
+
+<footer class="mt-20 bg-zinc-900 text-zinc-300">
+  <div class="max-w-7xl mx-auto px-5 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row justify-between gap-3 text-sm">
+    <p>© 2025 · Rumah Adat Bone</p>
+    <p>
+      <a href="https://rifanarrifki1179-dev.github.io/benteng_somba_opu/" target="_blank" class="text-amber-400 hover:text-amber-300 underline underline-offset-4 transition">
+        Benteng Somba Opu
+      </a>
+    </p>
+  </div>
+</footer>
+
+<div id="pageOverlay" class="page-overlay"></div>
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const body = document.body;
+  const overlay = document.getElementById("pageOverlay");
+  const menuBtn = document.getElementById("menuBtn");
+  const menuIcon = document.getElementById("menuIcon");
+  const mobileMenu = document.getElementById("mobileMenu");
+  const menuBackdrop = document.getElementById("menuBackdrop");
+
+  if (menuBtn && mobileMenu && menuIcon && menuBackdrop) {
+    menuBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      mobileMenu.classList.toggle("open");
+      menuBackdrop.classList.toggle("open");
+      body.classList.toggle("menu-open");
+      menuIcon.textContent = mobileMenu.classList.contains("open") ? "×" : "☰";
+    });
+
+    menuBackdrop.addEventListener("click", () => {
+      mobileMenu.classList.remove("open");
+      menuBackdrop.classList.remove("open");
+      body.classList.remove("menu-open");
+      menuIcon.textContent = "☰";
+    });
+  }
+
+
+
+  const heroCards = document.querySelectorAll(".hero-carousel-card");
+  const prevHeroBtn = document.getElementById("prevHeroCard");
+  const nextHeroBtn = document.getElementById("nextHeroCard");
+  let activeHeroIndex = 0;
+
+  function updateHeroCarousel() {
+    heroCards.forEach((card, index) => {
+      card.classList.remove("is-active", "is-left", "is-right", "is-hidden");
+      const total = heroCards.length;
+      const leftIndex = (activeHeroIndex - 1 + total) % total;
+      const rightIndex = (activeHeroIndex + 1) % total;
+
+      if (index === activeHeroIndex) {
+        card.classList.add("is-active");
+      } else if (index === leftIndex) {
+        card.classList.add("is-left");
+      } else if (index === rightIndex) {
+        card.classList.add("is-right");
+      } else {
+        card.classList.add("is-hidden");
+      }
+    });
+  }
+
+  if (heroCards.length > 0 && prevHeroBtn && nextHeroBtn) {
+    nextHeroBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      activeHeroIndex = (activeHeroIndex + 1) % heroCards.length;
+      updateHeroCarousel();
+    });
+
+    prevHeroBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      activeHeroIndex = (activeHeroIndex - 1 + heroCards.length) % heroCards.length;
+      updateHeroCarousel();
+    });
+
+    heroCards.forEach((card, index) => {
+      card.addEventListener("click", (e) => {
+        if (index !== activeHeroIndex) {
+          e.preventDefault();
+          e.stopPropagation();
+          activeHeroIndex = index;
+          updateHeroCarousel();
+        }
+      });
+    });
+
+    updateHeroCarousel();
+  }
+
+  const links = document.querySelectorAll('a[href]:not([href^="#"]):not([target="_blank"])');
+  links.forEach(link => {
+    link.addEventListener("click", function (e) {
+      const href = this.getAttribute("href");
+      if (!href || href.startsWith("javascript:")) return;
+
+      if (this.classList.contains("hero-carousel-card")) {
+        const index = Number(this.dataset.index);
+        if (index !== activeHeroIndex) return;
+      }
+
+      e.preventDefault();
+      body.classList.add("is-leaving");
+      if (overlay) overlay.classList.add("is-active");
+      setTimeout(() => { window.location.href = href; }, 420);
+    });
+  });
+
+  window.addEventListener("pageshow", () => {
+    body.classList.remove("is-leaving");
+    body.classList.remove("menu-open");
+    if (overlay) overlay.classList.remove("is-active");
+  });
+});
+</script>
+
 </body>
 </html>
